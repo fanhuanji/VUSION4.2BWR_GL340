@@ -1,0 +1,55 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/page" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:fillViewport="true" android:clipToPadding="false">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="20dp">
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center_vertical">
+            <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                android:text="@string/title" android:textColor="#1D2426" android:textStyle="bold" android:textSize="27sp"/>
+            <TextView android:id="@+id/nfc" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:gravity="center" android:minHeight="48dp" android:textSize="14sp"/>
+        </LinearLayout>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="@string/device"
+            android:textSize="13sp" android:textColor="#545E60"/>
+
+        <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="20dp" android:background="@drawable/paper" android:padding="10dp">
+            <ImageView android:id="@+id/preview" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:adjustViewBounds="true"
+                android:scaleType="fitCenter" android:maxHeight="340dp" android:minHeight="170dp"
+                android:contentDescription="@string/choose_description" android:focusable="true"/>
+            <TextView android:id="@+id/hint" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_gravity="center" android:gravity="center" android:drawableTop="@drawable/ic_screen"
+                android:drawablePadding="14dp" android:text="@string/tap_to_choose" android:textSize="17sp"
+                android:textColor="#354043"/>
+        </FrameLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="6dp">
+            <Button android:id="@+id/pick" style="@style/Tool" android:text="@string/pick"/>
+            <Button android:id="@+id/rotate" style="@style/Tool" android:text="@string/rotate"/>
+            <Button android:id="@+id/sample" style="@style/Tool" android:text="@string/sample"/>
+        </LinearLayout>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:background="@drawable/paper" android:layout_marginTop="10dp"
+            android:paddingLeft="16dp" android:paddingRight="16dp"
+            android:paddingTop="6dp" android:paddingBottom="6dp">
+            <Switch android:id="@+id/fill" style="@style/Option" android:text="@string/crop"/>
+            <Switch android:id="@+id/dither" style="@style/Option" android:text="@string/dither" android:checked="true"/>
+            <Switch android:id="@+id/red" style="@style/Option" android:text="@string/allow_red" android:checked="true"/>
+        </LinearLayout>
+
+        <TextView android:id="@+id/status" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="@string/intro" android:textSize="15sp" android:textColor="#354043"
+            android:accessibilityLiveRegion="polite" android:layout_marginTop="18dp"/>
+        <ProgressBar android:id="@+id/progress" style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent" android:layout_height="10dp" android:layout_marginTop="8dp"
+            android:max="500" android:visibility="gone"/>
+        <Button android:id="@+id/send" android:layout_width="match_parent" android:layout_height="54dp"
+            android:layout_marginTop="14dp" android:background="@drawable/action"
+            android:text="@string/write" android:textStyle="bold" android:textSize="17sp" android:textColor="#FFFFFF"/>
+    </LinearLayout>
+</ScrollView>

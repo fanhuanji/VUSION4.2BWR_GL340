@@ -62,6 +62,7 @@ dkms.conf
 /bin
 /obj
 /out
+/binary/backups/
 
 # eide template
 *.ept
