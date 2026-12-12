@@ -183,7 +183,7 @@ static uint16_t receivedSeg = 0;
 
 void ClearMemBlk(NfcMemoryBlk blk)
 {
-    for (uint8_t i = 0; i < sizeof(blk); ++i) {
+    for (uint8_t i = 0; i < sizeof(NfcMemoryBlk); ++i) {
         blk[i] = 0;
     }
 }
@@ -196,7 +196,6 @@ void WriteMemBlk(uint8_t blk[16], uint8_t a, uint8_t b, uint8_t c, uint8_t d)
     blk[15] = d;
 }
 
-extern void inline Epd_SendData(uint8_t data);
 void WriteMemBlkToEpd(const uint8_t blk[16], uint8_t cnt)
 {
     for (uint8_t i = 0; i < cnt; ++i) {
@@ -232,19 +231,16 @@ void Nfc_Fsm(void)
         NFC_GUARD_BRK(Nfc_DirSet(false));
         NFC_GUARD_BRK(Nfc_ConfigurePassThru(true));
         // 写入握手数据
-        ClearMemBlk(nfcBuf);
-        // WriteMemBlk(nfcBuf, 'H', 'S', 0xDE, 0xAD);
+        ClearMemBlk(g_nfcBuf.blk3);
         g_nfcBuf.hs_i2n.cmd = NFC_CMD_ACK;
-
-        
-        NFC_GUARD_BRK(Nfc_MemWriteBlk(SRAM_I2C_BLK_3, nfcBuf));
+        NFC_GUARD_BRK(Nfc_MemWriteBlk(SRAM_I2C_BLK_3, g_nfcBuf.blk3));
         StateTransit(FSM_HANDSHAKE_A);
         break;
     }
     case FSM_HANDSHAKE_A: { // 03 等待NFC读取握手数据
         NFC_GUARD_BRK(Nfc_ReadReg(NFC_SESSION_REG_MEMA, NFC_SESSION_NS_REG_REGA , &sessionReg));
         StateLostGuard(sessionReg);
-        if ((NFC_FD == 0) || ((sessionReg & NFC_SESSION_NS_REG_SRAM_RF_READY) == 0))
+        if ((sessionReg & NFC_SESSION_NS_REG_SRAM_RF_READY) == 0)
         {
             // NFC读取握手数据
             NFC_GUARD_BRK(Nfc_DirSet(true)); // 等待接收握手数据
@@ -255,10 +251,11 @@ void Nfc_Fsm(void)
     case FSM_HANDSHAKE_B: { // 04 等待NFC写入握手数据
         NFC_GUARD_BRK(Nfc_ReadReg(NFC_SESSION_REG_MEMA, NFC_SESSION_NS_REG_REGA , &sessionReg));
         StateLostGuard(sessionReg);
-        if ((NFC_FD == 0) || ((sessionReg & NFC_SESSION_NS_REG_SRAM_I2C_READY) != 0))
+        if (sessionReg & NFC_SESSION_NS_REG_SRAM_I2C_READY)
         {
             // NFC已完成握手数据写入
-            // todo 此处读取握手数据并做校验
+            // 读末块清除 SRAM_I2C_READY，避免把握手响应当成第一包图像。
+            NFC_GUARD_BRK(Nfc_MemReadBlk(SRAM_I2C_BLK_3, g_nfcBuf.blk3));
             receivedSeg = 0;
 #ifdef DO_EPD_REFRESH
             Epd_BeginBlack(); // 准备接收黑色图像
@@ -285,8 +282,18 @@ void Nfc_Fsm(void)
     case FSM_I2N_B: { // 06
         // 等待NFC读取
         NFC_GUARD_BRK(Nfc_ReadReg(NFC_SESSION_REG_MEMA, NFC_SESSION_NS_REG_REGA , &sessionReg));
+        // 收齐后等手机读完末次 ACK，手机此时移开也应刷新。
+        if (receivedSeg == 500 &&
+            (!(sessionReg & NFC_SESSION_NS_REG_RF_FIELD_PRESENT) ||
+             !(sessionReg & NFC_SESSION_NS_REG_SRAM_RF_READY))) {
+#ifdef DO_EPD_REFRESH
+            Epd_Refresh();
+#endif
+            StateTransit(FSM_RF_LOST);
+            break;
+        }
         StateLostGuard(sessionReg);
-        if ((NFC_FD == 0) || ((sessionReg & NFC_SESSION_NS_REG_SRAM_RF_READY) == 0)) {
+        if ((sessionReg & NFC_SESSION_NS_REG_SRAM_RF_READY) == 0) {
             // NFC已读取ACK
             NFC_GUARD_BRK(Nfc_DirSet(true)); // 等待接收图像数据
             StateTransit(FSM_N2I_A);
@@ -297,29 +304,26 @@ void Nfc_Fsm(void)
         NFC_GUARD_BRK(Nfc_ReadReg(NFC_SESSION_REG_MEMA, NFC_SESSION_NS_REG_REGA , &sessionReg));
         StateLostGuard(sessionReg);
 
-
-            if (receivedSeg == 250) {
-#ifdef DO_EPD_REFRESH
-                Epd_BeginRed(); // 准备接收图像
-#endif // DO_EPD_REFRESH
-            } else if (receivedSeg == 500) {
-#ifdef DO_EPD_REFRESH
-                Epd_Refresh();
-#endif // DO_EPD_REFRESH
-                StateTransit(FSM_RF_LOST);
-                break;
-            }
-
-        if ((NFC_FD == 0) || ((sessionReg & NFC_SESSION_NS_REG_SRAM_I2C_READY) != 0)) {
+        if (sessionReg & NFC_SESSION_NS_REG_SRAM_I2C_READY) {
             // NFC已完成图像数据写入
             // 读取数据
             NFC_GUARD_BRK(Nfc_I2cLock(true));
-            NFC_GUARD_BRK(Nfc_MemReadBlk(SRAM_I2C_BLK_0, g_nfcBuf.blk0));
-            NFC_GUARD_BRK(Nfc_MemReadBlk(SRAM_I2C_BLK_1, g_nfcBuf.blk1));
-            NFC_GUARD_BRK(Nfc_MemReadBlk(SRAM_I2C_BLK_2, g_nfcBuf.blk2));
-            NFC_GUARD_BRK(Nfc_MemReadBlk(SRAM_I2C_BLK_3, g_nfcBuf.blk3));
+            bool readOk = Nfc_MemReadBlk(SRAM_I2C_BLK_0, g_nfcBuf.blk0)
+                && Nfc_MemReadBlk(SRAM_I2C_BLK_1, g_nfcBuf.blk1)
+                && Nfc_MemReadBlk(SRAM_I2C_BLK_2, g_nfcBuf.blk2)
+                && Nfc_MemReadBlk(SRAM_I2C_BLK_3, g_nfcBuf.blk3);
+            Nfc_I2cLock(false);
+            if (!readOk) {
+                StateTransit(FSM_RF_LOST);
+                break;
+            }
             uint8_t crc = crc8(g_nfcBuf.buf, 63);
             if (crc == g_nfcBuf.data.crc8) {
+#ifdef DO_EPD_REFRESH
+                if (receivedSeg == 250) {
+                    Epd_BeginRed();
+                }
+#endif
                 blink();
                 WriteMemBlkToEpd(g_nfcBuf.blk0, 16);
                 WriteMemBlkToEpd(g_nfcBuf.blk1, 16);
@@ -330,7 +334,6 @@ void Nfc_Fsm(void)
             } else {
                 ackVal = false;
             }
-            NFC_GUARD_BRK(Nfc_I2cLock(false));
             g_nfcBuf.data.crc8 = ~crc;
     //DebugLog(0x2A);
             

@@ -1,0 +1,31 @@
+<resources>
+    <string name="title">"墨屏助手"</string>
+    <string name="device">"VUSION  GL340     /     4.2 英寸     /     400 × 300"</string>
+    <string name="choose_description">"墨水屏预览，点按选择图片"</string>
+    <string name="tap_to_choose">"点按选择图片"</string>
+    <string name="pick">"选择图片"</string>
+    <string name="rotate">"旋转 90°"</string>
+    <string name="sample">"测试图"</string>
+    <string name="crop">"居中裁剪填满"</string>
+    <string name="dither">"抖动保留灰阶"</string>
+    <string name="allow_red">"启用红色"</string>
+    <string name="intro">"选择图片或测试图，确认预览后写入。"</string>
+    <string name="write">"开始写入"</string>
+    <string name="nfc_settings">"请在系统设置中打开 NFC"</string>
+    <string name="no_nfc">"无 NFC · 仅预览"</string>
+    <string name="nfc_on">"●  NFC 已开启"</string>
+    <string name="nfc_off">"开启 NFC"</string>
+    <string name="cancel">"取消写入"</string>
+    <string name="no_picker">"没有可用的图片选择器，请启用系统文件管理器"</string>
+    <string name="no_uri">"未收到图片地址，请从文件中重新选择"</string>
+    <string name="rendering">"正在生成墨水屏预览…"</string>
+    <string name="ready">"预览已就绪，点击「开始写入」后贴近价签。"</string>
+    <string name="failed">"图片处理失败，请选择较小的 JPG 或 PNG 图片"</string>
+    <string name="enable_nfc">"请先开启 NFC"</string>
+    <string name="waiting">"请将手机 NFC 区域贴近价签，保持不动"</string>
+    <string name="handshake">"正在识别芯片并等待固件握手…"</string>
+    <string name="black">"黑色层"</string>
+    <string name="red">"红色层"</string>
+    <string name="progress">"%1$s   %2$d / 500    ·    重试 %3$d 次"</string>
+    <string name="complete">"已确认 500 包，用时 %1$.1f 秒。请等待屏幕刷新。"</string>
+</resources>
